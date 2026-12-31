@@ -1,5 +1,9 @@
 # Versions
 
+## 1.0.3
+
+- Anneau de puissance plus petit.
+
 ## 1.0.2
 
 - Le pourcentage de puissance est écrit dans l'anneau.

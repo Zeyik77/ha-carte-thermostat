@@ -111,7 +111,7 @@ const rings = await page.evaluate(() => cartes.map((c) => {
   const t = range.getBoundingClientRect(); const r = root.querySelector(".power-gauge-ring").getBoundingClientRect();
   return [t.width, r.width, Math.abs(t.left + t.width / 2 - r.left - r.width / 2), c.offsetHeight];
 }));
-for (const [text, ring, shift, height] of rings) assert.ok(text <= ring - 5 && shift <= 1 && height <= 88, `anneau : ${rings.join(" | ")}`);
+for (const [text, ring, shift, height] of rings) assert.ok(text <= ring - 4 && shift <= 1 && height <= 88, `anneau : ${rings.join(" | ")}`);
 assert.deepEqual(errors, []);
 await browser.close();
 console.log("Tout fonctionne.");
