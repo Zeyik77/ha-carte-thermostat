@@ -9,8 +9,8 @@ if (!equinox) throw new Error("Indiquer le fichier equinox-card.js à tester.");
 const icons = Object.fromEntries(Object.entries(mdi).map(([k, v]) => ["mdi:" + k.slice(3).replace(/([A-Z])/g, "-$1").replace(/([a-z])(\d)/g, "$1-$2").toLowerCase().replace(/^-/, ""), v]));
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const errors = [];
-async function open(cards, { light = false, width = 402 } = {}) {
-  const page = await browser.newPage({ viewport: { width, height: 760 }, deviceScaleFactor: 3, hasTouch: true });
+async function open(cards, { light = false, width = 402, touch = false } = {}) {
+  const page = await browser.newPage({ viewport: { width, height: 760 }, deviceScaleFactor: 3, hasTouch: touch, isMobile: touch });
   page.on("pageerror", (e) => errors.push(e.message));
   await page.route("**/icones.js", (r) => r.fulfill({ contentType: "text/javascript", body: `window.ICONES=${JSON.stringify(icons)}` }));
   await page.goto("file://" + here("page.html"));
@@ -112,6 +112,21 @@ const rings = await page.evaluate(() => cartes.map((c) => {
   return [t.width, r.width, Math.abs(t.left + t.width / 2 - r.left - r.width / 2), c.offsetHeight];
 }));
 for (const [text, ring, shift, height] of rings) assert.ok(text <= ring - 4 && shift <= 1 && height <= 88, `anneau : ${rings.join(" | ")}`);
+// Écran tactile : rien ne reste marqué sous le dernier bouton touché.
+for (const touch of [false, true]) {
+  page = await open([{ config: { humidity_entity: "sensor.h" } }], { touch });
+  const card = page.locator("eq-main-card");
+  const marked = [];
+  for (const name of [".menu", ".lock", ".step >> nth=0", ".compact-selectors ha-control-button >> nth=1"]) {
+    await card.locator(name).hover();
+    marked.push(await card.locator(name).evaluate((e) => {
+      const st = getComputedStyle(e);
+      return e.localName === "button" ? st.backgroundColor !== "rgba(0, 0, 0, 0)" : Number(st.getPropertyValue("--control-button-background-opacity")) > 0;
+    }));
+  }
+  assert.ok(marked.every((m) => !m) || !touch, `boutons marqués : ${marked}`);
+  assert.ok(touch || marked[0], "le survol à la souris a disparu");
+}
 assert.deepEqual(errors, []);
 await browser.close();
 console.log("Tout fonctionne.");

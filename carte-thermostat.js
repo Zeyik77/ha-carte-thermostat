@@ -1,5 +1,5 @@
 /* Carte Thermostat : la carte Equinox installée (KipK/equinox), remise en page sur deux lignes. Aucune fonction n'est copiée ici. */
-const VERSION = "1.0.3";
+const VERSION = "1.0.4";
 const TAG = "carte-thermostat";
 const ENGINE = "equinox-card";
 
@@ -63,6 +63,15 @@ ha-card[active-action="cool"]{--glow:color-mix(in srgb,var(--equinox-cool-color)
 .card .compact-selectors ha-control-button .btn-icon ha-icon{--equinox-selector-icon-size:16px;--mdc-icon-size:16px;width:16px;height:16px;transform:none}
 .setpoint .target{transform:translateY(.5px)}
 .name .menu{width:28px;height:20px;margin-right:-11px;color:var(--mut)}.name .menu ha-icon{--mdc-icon-size:16px;width:16px;height:16px}
+/* L'iPhone place le texte un peu plus bas que les autres navigateurs. */
+@supports (-webkit-touch-callout:none){.status .power-gauge-value{inset:.7px 0 0}}
+/* Écran tactile : sans survol, sinon le dernier bouton touché reste marqué. L'appui, lui, se voit toujours. */
+@media (hover:none){
+.card :is(.menu,.lock,.event,.power-info-button):not(:active){background:none!important}
+.card .setpoint .step:hover:not(:active){--control-button-icon-color:var(--mut);--control-button-background-opacity:0}
+.card .main>.compact-selectors ha-control-button:not(:active){--control-button-background-opacity:0}
+.condition[clickable]:hover:not(:active){opacity:1}
+}
 @container (max-width:340px){.card{padding-inline:12px}.setpoint .step{width:30px}.card .main>.compact-selectors ha-control-button{flex-basis:34px}}
 `;
 

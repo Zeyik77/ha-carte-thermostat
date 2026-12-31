@@ -1,5 +1,10 @@
 # Versions
 
+## 1.0.4
+
+- Chiffre recentré dans l'anneau sur iPhone.
+- Sur écran tactile, un bouton ne reste plus marqué après un appui.
+
 ## 1.0.3
 
 - Anneau de puissance plus petit.
