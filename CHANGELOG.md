@@ -1,5 +1,11 @@
 # Versions
 
+## 1.0.1
+
+- L'anneau de puissance reprend le bleu d'Equinox quand le radiateur est coupé entre deux chauffes.
+- Le préréglage reprend sa couleur d'Equinox : Éco en vert, Confort en orangé, etc.
+- Température et humidité sont centrées au-dessus de la consigne.
+
 ## 1.0.0
 
 - Première version : Equinox sur deux lignes, avec toutes ses fonctions.

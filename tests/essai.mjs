@@ -56,6 +56,13 @@ const extra = await face.evaluate((e) => {
   return Math.min(...boxes);
 });
 assert.ok(extra > 0, "une nouveauté serait masquée");
+// Température et humidité centrées sur l'axe de la consigne.
+const axis = await face.evaluate((e) => {
+  const box = (s) => [...e.shadowRoot.querySelectorAll(s)].map((n) => n.getBoundingClientRect());
+  const c = box(".condition"); const p = box(".setpoint-control")[0];
+  return Math.abs((c[0].left + c.at(-1).right) / 2 - (p.left + p.right) / 2);
+});
+assert.ok(axis <= 1, `axe décalé de ${axis} px`);
 // Actions réelles d'Equinox.
 await face.locator(".step").last().click(); await page.waitForTimeout(1500);
 const calls = await page.evaluate(() => appels.map((c) => [c[1], c[2]?.temperature]));
@@ -90,6 +97,11 @@ page = await open([{ config: { name: "Salon" }, attrs: { specific_states: { mess
 await shot(page, "etroit");
 for (const w of await page.evaluate(() => cartes.map((c) => { const r = c.shadowRoot.querySelector("equinox-card").shadowRoot.querySelector("eq-main-card").shadowRoot.querySelector("ha-card"); return [r.scrollWidth, r.clientWidth]; }))) assert.ok(w[0] <= w[1], "débordement");
 for (const w of await page.evaluate(() => cartes.map((c) => [c.scrollWidth, c.clientWidth]))) assert.ok(w[0] <= w[1], "débordement");
+// Chaque préréglage garde sa couleur ; sans préréglage, l'icône reste neutre.
+page = await open(["frost", "eco", "comfort", "boost", "none"].map((p) => ({ config: { humidity_entity: "sensor.h" }, attrs: { preset_mode: p } })));
+await shot(page, "presets-couleurs");
+const colours = await page.evaluate(() => cartes.map((c) => getComputedStyle(c.shadowRoot.querySelector("equinox-card").shadowRoot.querySelector("eq-main-card").shadowRoot.querySelectorAll(".compact-selectors .btn-icon")[1]).color));
+assert.equal(new Set(colours).size, 5, `couleurs des préréglages : ${colours}`);
 assert.deepEqual(errors, []);
 await browser.close();
 console.log("Tout fonctionne.");

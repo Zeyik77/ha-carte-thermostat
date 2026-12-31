@@ -1,5 +1,5 @@
 /* Carte Thermostat : la carte Equinox installée (KipK/equinox), remise en page sur deux lignes. Aucune fonction n'est copiée ici. */
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 const TAG = "carte-thermostat";
 const ENGINE = "equinox-card";
 
@@ -21,7 +21,7 @@ ha-card[active-action="cool"]{--glow:color-mix(in srgb,var(--equinox-cool-color)
 .card>*,.card .main>*{grid-column:1/-1;order:5}
 .card>.name{order:0;grid-template-columns:minmax(0,1fr) auto;padding-left:2px;min-height:16px;font-size:12px;line-height:16px;color:var(--mut)}
 
-.card .main>.conditions{order:1;grid-column:1;justify-content:flex-start;align-items:baseline;gap:9px;height:22px;padding-left:2px}
+.card .main>.conditions{order:1;grid-column:1;justify-content:center;align-items:baseline;gap:9px;height:22px;padding:0}
 .condition{min-width:0;gap:2px}.conditions .divider{display:none}
 .condition:has([kind="temperature"]) ha-icon{display:none}
 .condition-value[kind="temperature"]{font-size:18px;line-height:22px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink)}
@@ -34,7 +34,6 @@ ha-card[active-action="cool"]{--glow:color-mix(in srgb,var(--equinox-cool-color)
 .status ha-icon,.status .action-icon ha-icon{--mdc-icon-size:16px;width:16px;height:16px}.status .action-icon-glow{display:none}
 .status .action-icon[tone="heat"]{color:var(--equinox-heat-color)}.status .action-icon[tone="cool"]{color:var(--equinox-cool-color)}
 .status .event[tone="warning"]{color:var(--equinox-warning-color)}.status .event[tone="danger"],.status .lock[locked]{color:var(--equinox-danger-color)}.status .event[tone="boost"]{color:var(--equinox-boost-color)}
-.status .power-info-button:not([tone="heat"]):not([tone="cool"]){color:var(--mut);--power-gauge-color:var(--mut)}
 .status .power-info-button[has-gauge]{height:28px;margin-right:4px}
 .status .power-info-button[has-gauge] .power-gauge{gap:5px}
 .status .power-info-button[has-gauge] .power-gauge-ring{width:16px;height:16px;flex-basis:16px}.status .power-gauge-ring svg{width:16px;height:16px}
@@ -43,7 +42,7 @@ ha-card[active-action="cool"]{--glow:color-mix(in srgb,var(--equinox-cool-color)
 .status .power-gauge-value{font-size:12px;font-weight:400;color:var(--mut)}
 .status .menu{margin-right:-11px}
 
-.card .main>.setpoint{order:3;grid-column:1;justify-content:flex-start;margin:0}
+.card .main>.setpoint{order:3;grid-column:1;justify-content:center;margin:0}
 .setpoint-control{gap:0;height:32px;border-radius:16px;background:var(--soft);box-shadow:var(--edge)}
 .setpoint .step,.range-bound .step{width:34px;height:32px;filter:none;--control-button-border-radius:16px;--control-button-background-color:transparent;--control-button-icon-color:var(--mut)}
 .setpoint .step ha-icon{--mdc-icon-size:15px;width:15px;height:15px}
@@ -59,7 +58,7 @@ ha-card[active-action="cool"]{--glow:color-mix(in srgb,var(--equinox-cool-color)
 .card .main>.compact-selectors ha-control-button{flex:0 1 38px;width:38px;height:26px;border:0;border-radius:13px;background:none;--control-button-border-radius:13px;--control-button-background-opacity:0}
 .card .compact-selectors ha-control-button[active]{background:color-mix(in srgb,var(--control-button-icon-color) 20%,transparent);--control-button-background-color:transparent}
 .card .compact-selectors ha-control-button .btn-icon,.card .compact-selectors ha-control-button.fan-selector .btn-icon,.card .compact-selectors ha-control-button.swing-selector .btn-icon{width:20px;height:20px;background:none;box-shadow:none;--equinox-selector-icon-size:16px}
-.card .compact-selectors ha-control-button:not([active]) .btn-icon,.card .compact-selectors ha-control-button.fan-selector .btn-icon,.card .compact-selectors ha-control-button.swing-selector .btn-icon{color:color-mix(in srgb,var(--ink) 78%,transparent)}
+.card .compact-selectors ha-control-button:not([active]) .btn-icon:not([tone]),.card .compact-selectors ha-control-button .btn-icon[tone=""],.card .compact-selectors ha-control-button.fan-selector .btn-icon,.card .compact-selectors ha-control-button.swing-selector .btn-icon{color:color-mix(in srgb,var(--ink) 78%,transparent)}
 .card .compact-selectors ha-control-button .btn-icon ha-icon{--equinox-selector-icon-size:16px;--mdc-icon-size:16px;width:16px;height:16px;transform:none}
 .setpoint .target{transform:translateY(.5px)}
 .name .menu{width:28px;height:20px;margin-right:-11px;color:var(--mut)}.name .menu ha-icon{--mdc-icon-size:16px;width:16px;height:16px}
