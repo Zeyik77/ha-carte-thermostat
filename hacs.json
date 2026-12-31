@@ -1,0 +1,7 @@
+{
+  "name": "Carte Thermostat",
+  "filename": "carte-thermostat.js",
+  "content_in_root": true,
+  "homeassistant": "2026.5.0",
+  "country": ["FR"]
+}

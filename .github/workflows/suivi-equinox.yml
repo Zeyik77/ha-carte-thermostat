@@ -1,0 +1,28 @@
+name: Suivi d'Equinox
+
+# Chaque lundi : la mise en page fonctionne-t-il encore avec la dernière version publiée d'Equinox ?
+# Un échec prévient le propriétaire du dépôt par mail. Rien n'est publié.
+on:
+  push:
+  schedule:
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install && npx playwright install --with-deps chromium
+      - name: Télécharger la dernière version d'Equinox
+        run: gh release download --repo KipK/equinox --pattern equinox-card.js --dir /tmp/equinox
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: npm test -- /tmp/equinox/equinox-card.js
