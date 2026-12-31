@@ -1,5 +1,5 @@
 /* Carte Thermostat : la carte Equinox installée (KipK/equinox), remise en page sur deux lignes. Aucune fonction n'est copiée ici. */
-const VERSION = "1.0.4";
+const VERSION = "1.0.5";
 const TAG = "carte-thermostat";
 const ENGINE = "equinox-card";
 
@@ -60,6 +60,7 @@ ha-card[active-action="cool"]{--glow:color-mix(in srgb,var(--equinox-cool-color)
 .card .compact-selectors ha-control-button[active]{background:color-mix(in srgb,var(--control-button-icon-color) 20%,transparent);--control-button-background-color:transparent}
 .card .compact-selectors ha-control-button .btn-icon,.card .compact-selectors ha-control-button.fan-selector .btn-icon,.card .compact-selectors ha-control-button.swing-selector .btn-icon{width:20px;height:20px;background:none;box-shadow:none;--equinox-selector-icon-size:16px}
 .card .compact-selectors ha-control-button:not([active]) .btn-icon:not([tone]),.card .compact-selectors ha-control-button .btn-icon[tone=""],.card .compact-selectors ha-control-button.fan-selector .btn-icon,.card .compact-selectors ha-control-button.swing-selector .btn-icon{color:color-mix(in srgb,var(--ink) 78%,transparent)}
+.card .compact-selectors ha-control-button:is(.fan-selector,.swing-selector) .btn-icon:not([tone="off"]):not([tone$="-off"]){color:var(--eq-tone-color,var(--primary-color))}
 .card .compact-selectors ha-control-button .btn-icon ha-icon{--equinox-selector-icon-size:16px;--mdc-icon-size:16px;width:16px;height:16px;transform:none}
 .setpoint .target{transform:translateY(.5px)}
 .name .menu{width:28px;height:20px;margin-right:-11px;color:var(--mut)}.name .menu ha-icon{--mdc-icon-size:16px;width:16px;height:16px}

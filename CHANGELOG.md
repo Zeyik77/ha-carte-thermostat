@@ -1,5 +1,9 @@
 # Versions
 
+## 1.0.5
+
+- Ventilation et oscillation prennent leur couleur quand elles sont actives, et restent grises à l'arrêt.
+
 ## 1.0.4
 
 - Chiffre recentré dans l'anneau sur iPhone.

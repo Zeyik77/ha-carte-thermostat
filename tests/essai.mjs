@@ -127,6 +127,16 @@ for (const touch of [false, true]) {
   assert.ok(marked.every((m) => !m) || !touch, `boutons marqués : ${marked}`);
   assert.ok(touch || marked[0], "le survol à la souris a disparu");
 }
+// Ventilation et oscillation : colorées en marche, grises à l'arrêt.
+const air = [["off", "off"], ["auto", "on"], ["low", "vertical"], ["high", "both"], ["on", "horizontal"], ["Quiet", "on"], ["off", "on"]];
+page = await open(air.map(([fan_mode, swing_mode]) => ({ config: { humidity_entity: "sensor.h" }, attrs: { ...clim, fan_modes: ["off", "auto", "low", "high", "on", "Quiet"], swing_modes: ["off", "on", "vertical", "horizontal", "both"], fan_mode, swing_mode } })));
+await shot(page, "ventilation");
+const tinted = await page.evaluate(() => cartes.map((c) => [".fan-selector", ".swing-selector"].map((q) => {
+  const icon = c.shadowRoot.querySelector("equinox-card").shadowRoot.querySelector("eq-main-card").shadowRoot.querySelector(`${q} .btn-icon`);
+  const [r, g, b] = getComputedStyle(icon).color.match(/[\d.]+/g).map(Number);
+  return Math.max(r, g, b) - Math.min(r, g, b) > (Math.max(r, g, b) > 1 ? 20 : 0.08);
+})));
+assert.deepEqual(tinted, air.map((pair) => pair.map((mode) => mode !== "off")), "couleurs de ventilation ou d'oscillation");
 assert.deepEqual(errors, []);
 await browser.close();
 console.log("Tout fonctionne.");
