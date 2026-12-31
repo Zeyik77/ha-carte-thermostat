@@ -1,5 +1,9 @@
 # Versions
 
+## 1.0.2
+
+- Le pourcentage de puissance est écrit dans l'anneau.
+
 ## 1.0.1
 
 - L'anneau de puissance reprend le bleu d'Equinox quand le radiateur est coupé entre deux chauffes.

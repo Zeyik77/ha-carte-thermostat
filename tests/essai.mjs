@@ -102,6 +102,16 @@ page = await open(["frost", "eco", "comfort", "boost", "none"].map((p) => ({ con
 await shot(page, "presets-couleurs");
 const colours = await page.evaluate(() => cartes.map((c) => getComputedStyle(c.shadowRoot.querySelector("equinox-card").shadowRoot.querySelector("eq-main-card").shadowRoot.querySelectorAll(".compact-selectors .btn-icon")[1]).color));
 assert.equal(new Set(colours).size, 5, `couleurs des préréglages : ${colours}`);
+// Le pourcentage tient dans l'anneau, même à 100 %.
+page = await open([0, 5, 25, 72, 100].map((p) => ({ config: { humidity_entity: "sensor.h" }, attrs: { hvac_action: p > 50 ? "heating" : "idle", vtherm_over_switch: { power_percent: p } } })));
+await shot(page, "anneau");
+const rings = await page.evaluate(() => cartes.map((c) => {
+  const root = c.shadowRoot.querySelector("equinox-card").shadowRoot.querySelector("eq-main-card").shadowRoot;
+  const range = document.createRange(); range.selectNodeContents(root.querySelector(".power-gauge-value"));
+  const t = range.getBoundingClientRect(); const r = root.querySelector(".power-gauge-ring").getBoundingClientRect();
+  return [t.width, r.width, Math.abs(t.left + t.width / 2 - r.left - r.width / 2), c.offsetHeight];
+}));
+for (const [text, ring, shift, height] of rings) assert.ok(text <= ring - 5 && shift <= 1 && height <= 88, `anneau : ${rings.join(" | ")}`);
 assert.deepEqual(errors, []);
 await browser.close();
 console.log("Tout fonctionne.");

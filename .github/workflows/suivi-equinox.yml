@@ -1,7 +1,7 @@
 name: Suivi d'Equinox
 
 # Chaque lundi : la mise en page fonctionne-t-il encore avec la dernière version publiée d'Equinox ?
-# Un échec prévient le propriétaire du dépôt par mail. Rien n'est publié.
+# Un échec prévient le propriétaire du dépôt par mail. Le contrôle du lundi ne publie rien.
 on:
   push:
   schedule:
@@ -26,3 +26,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - run: npm test -- /tmp/equinox/equinox-card.js
+
+  # Après un essai réussi, publie la version écrite dans la carte si elle ne l'est pas encore.
+  version:
+    needs: essai
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Créer la version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(sed -n 's/^const VERSION = "\([0-9.]*\)";$/\1/p' carte-thermostat.js)
+          test -n "$v"
+          if gh release view "v$v" > /dev/null 2>&1; then echo "v$v existe déjà"; exit 0; fi
+          awk -v v="## $v" '$0 == v {ok = 1; next} /^## / {ok = 0} ok' CHANGELOG.md > /tmp/notes.md
+          gh release create "v$v" --target "$GITHUB_SHA" --title "$v" --notes-file /tmp/notes.md
