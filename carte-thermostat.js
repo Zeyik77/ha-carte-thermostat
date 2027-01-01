@@ -1,5 +1,5 @@
 /* Carte Thermostat : la carte Equinox installée (KipK/equinox), remise en page sur deux lignes. Aucune fonction n'est copiée ici. */
-const VERSION = "1.0.5";
+const VERSION = "1.0.6";
 const TAG = "carte-thermostat";
 const ENGINE = "equinox-card";
 
@@ -34,13 +34,6 @@ ha-card[active-action="cool"]{--glow:color-mix(in srgb,var(--equinox-cool-color)
 .status ha-icon,.status .action-icon ha-icon{--mdc-icon-size:16px;width:16px;height:16px}.status .action-icon-glow{display:none}
 .status .action-icon[tone="heat"]{color:var(--equinox-heat-color)}.status .action-icon[tone="cool"]{color:var(--equinox-cool-color)}
 .status .event[tone="warning"]{color:var(--equinox-warning-color)}.status .event[tone="danger"],.status .lock[locked]{color:var(--equinox-danger-color)}.status .event[tone="boost"]{color:var(--equinox-boost-color)}
-.status .power-info-button[has-gauge]{height:28px;margin-right:4px}
-.status .power-info-button[has-gauge]{width:21px;min-width:21px;padding:0}
-.status .power-info-button[has-gauge] .power-gauge{position:relative;gap:0}
-.status .power-info-button[has-gauge] .power-gauge-ring{width:21px;height:21px;flex:none}.status .power-gauge-ring svg{width:21px;height:21px}
-.status .power-gauge-track,.status .power-gauge-progress{stroke-width:1.5}
-.status .power-info-button[has-gauge] .power-gauge-icon{display:none}
-.status .power-gauge-value{position:absolute;inset:2px 0 0;display:grid;place-items:center;font-size:7px;line-height:1;letter-spacing:-.3px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
 .status .menu{margin-right:-11px}
 
 .card .main>.setpoint{order:3;grid-column:1;justify-content:center;margin:0}
@@ -64,8 +57,6 @@ ha-card[active-action="cool"]{--glow:color-mix(in srgb,var(--equinox-cool-color)
 .card .compact-selectors ha-control-button .btn-icon ha-icon{--equinox-selector-icon-size:16px;--mdc-icon-size:16px;width:16px;height:16px;transform:none}
 .setpoint .target{transform:translateY(.5px)}
 .name .menu{width:28px;height:20px;margin-right:-11px;color:var(--mut)}.name .menu ha-icon{--mdc-icon-size:16px;width:16px;height:16px}
-/* L'iPhone place le texte un peu plus bas que les autres navigateurs. */
-@supports (-webkit-touch-callout:none){.status .power-gauge-value{inset:.7px 0 0}}
 /* Écran tactile : sans survol, sinon le dernier bouton touché reste marqué. L'appui, lui, se voit toujours. */
 @media (hover:none){
 .card :is(.menu,.lock,.event,.power-info-button):not(:active){background:none!important}

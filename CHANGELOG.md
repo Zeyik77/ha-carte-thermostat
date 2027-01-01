@@ -1,5 +1,9 @@
 # Versions
 
+## 1.0.6
+
+- Puissance affichée exactement comme sur Equinox : symbole dans l'anneau, pourcentage à côté, mêmes tailles.
+
 ## 1.0.5
 
 - Ventilation et oscillation prennent leur couleur quand elles sont actives, et restent grises à l'arrêt.

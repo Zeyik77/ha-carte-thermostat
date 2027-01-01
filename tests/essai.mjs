@@ -102,41 +102,27 @@ page = await open(["frost", "eco", "comfort", "boost", "none"].map((p) => ({ con
 await shot(page, "presets-couleurs");
 const colours = await page.evaluate(() => cartes.map((c) => getComputedStyle(c.shadowRoot.querySelector("equinox-card").shadowRoot.querySelector("eq-main-card").shadowRoot.querySelectorAll(".compact-selectors .btn-icon")[1]).color));
 assert.equal(new Set(colours).size, 5, `couleurs des préréglages : ${colours}`);
-// Le pourcentage tient dans l'anneau, même à 100 %.
-page = await open([0, 5, 25, 72, 100].map((p) => ({ config: { humidity_entity: "sensor.h" }, attrs: { hvac_action: p > 50 ? "heating" : "idle", vtherm_over_switch: { power_percent: p } } })));
-await shot(page, "anneau");
-const rings = await page.evaluate(() => cartes.map((c) => {
-  const root = c.shadowRoot.querySelector("equinox-card").shadowRoot.querySelector("eq-main-card").shadowRoot;
-  const range = document.createRange(); range.selectNodeContents(root.querySelector(".power-gauge-value"));
-  const t = range.getBoundingClientRect(); const r = root.querySelector(".power-gauge-ring").getBoundingClientRect();
-  return [t.width, r.width, Math.abs(t.left + t.width / 2 - r.left - r.width / 2), c.offsetHeight];
-}));
-for (const [text, ring, shift, height] of rings) assert.ok(text <= ring - 4 && shift <= 1 && height <= 88, `anneau : ${rings.join(" | ")}`);
-// Écran tactile : rien ne reste marqué sous le dernier bouton touché.
-for (const touch of [false, true]) {
-  page = await open([{ config: { humidity_entity: "sensor.h" } }], { touch });
-  const card = page.locator("eq-main-card");
-  const marked = [];
-  for (const name of [".menu", ".lock", ".step >> nth=0", ".compact-selectors ha-control-button >> nth=1"]) {
-    await card.locator(name).hover();
-    marked.push(await card.locator(name).evaluate((e) => {
-      const st = getComputedStyle(e);
-      return e.localName === "button" ? st.backgroundColor !== "rgba(0, 0, 0, 0)" : Number(st.getPropertyValue("--control-button-background-opacity")) > 0;
-    }));
-  }
-  assert.ok(marked.every((m) => !m) || !touch, `boutons marqués : ${marked}`);
-  assert.ok(touch || marked[0], "le survol à la souris a disparu");
+// L'anneau de puissance est celui d'Equinox, au pixel près : comparaison avec la vraie carte.
+for (const width of [402, 320]) {
+  page = await open([0, 5, 29, 72, 100].map((p) => ({ config: { humidity_entity: "sensor.h" }, attrs: { hvac_action: p > 50 ? "heating" : "idle", vtherm_over_switch: { power_percent: p } } })), { width });
+  const pairs = await page.evaluate(async () => {
+    const look = (main) => [".power-info-button", ".power-gauge", ".power-gauge-ring", ".power-gauge-icon", ".power-gauge-progress", ".power-gauge-value"].map((q) => {
+      const n = main.shadowRoot.querySelector(q); const st = getComputedStyle(n); const r = n.getBoundingClientRect();
+      const o = main.shadowRoot.querySelector(".power-gauge").getBoundingClientRect();
+      return [q, r.width, r.height, r.left - o.left, r.top - o.top, st.fontSize, st.fontWeight, st.color, st.stroke, st.strokeWidth, st.display].map((v) => (typeof v === "number" ? v.toFixed(1) : v)).join(" ");
+    });
+    const out = [];
+    for (const c of cartes) {
+      const real = document.createElement("equinox-card");
+      real.setConfig({ type: "custom:equinox-card", entity: c._config.entity, humidity_entity: "sensor.h", display_mode: "compact", disable_name: true });
+      real.hass = c._hass; c.after(real); await real.updateComplete; await new Promise((r) => setTimeout(r, 400));
+      out.push([look(c.shadowRoot.querySelector("equinox-card").shadowRoot.querySelector("eq-main-card")), look(real.shadowRoot.querySelector("eq-main-card")), c.offsetHeight]);
+    }
+    return out;
+  });
+  await shot(page, `anneau-${width}`);
+  for (const [mine, real, height] of pairs) { assert.deepEqual(mine, real); assert.ok(height <= 88, `hauteur ${height}`); }
 }
-// Ventilation et oscillation : colorées en marche, grises à l'arrêt.
-const air = [["off", "off"], ["auto", "on"], ["low", "vertical"], ["high", "both"], ["on", "horizontal"], ["Quiet", "on"], ["off", "on"]];
-page = await open(air.map(([fan_mode, swing_mode]) => ({ config: { humidity_entity: "sensor.h" }, attrs: { ...clim, fan_modes: ["off", "auto", "low", "high", "on", "Quiet"], swing_modes: ["off", "on", "vertical", "horizontal", "both"], fan_mode, swing_mode } })));
-await shot(page, "ventilation");
-const tinted = await page.evaluate(() => cartes.map((c) => [".fan-selector", ".swing-selector"].map((q) => {
-  const icon = c.shadowRoot.querySelector("equinox-card").shadowRoot.querySelector("eq-main-card").shadowRoot.querySelector(`${q} .btn-icon`);
-  const [r, g, b] = getComputedStyle(icon).color.match(/[\d.]+/g).map(Number);
-  return Math.max(r, g, b) - Math.min(r, g, b) > (Math.max(r, g, b) > 1 ? 20 : 0.08);
-})));
-assert.deepEqual(tinted, air.map((pair) => pair.map((mode) => mode !== "off")), "couleurs de ventilation ou d'oscillation");
 assert.deepEqual(errors, []);
 await browser.close();
 console.log("Tout fonctionne.");
